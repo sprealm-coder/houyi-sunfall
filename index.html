@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#281b16" />
+    <meta name="description" content="羿 · 射日。从天宫降入村庄，沿三路诛妖，射九日而留一日的神话探索游戏。" />
+    <title>羿 · 射日 | SUNFALL</title>
+  </head>
+  <body>
+    <canvas id="world" aria-label="后羿射日三维游戏场景"></canvas>
+    <div id="vignette"></div><div id="hit-flash"></div><div id="damage-flash"></div>
+    <div id="fade-overlay" aria-hidden="true"></div>
+    <div id="ui">
+      <header class="topbar">
+        <div class="wordmark"><span class="brand-mark">羿</span><span>射日<small>S U N F A L L</small></span></div>
+        <div class="top-right"><span class="edition">山海行旅 <b>02</b></span><button id="fullscreen" class="icon-button" aria-label="全屏显示" title="全屏显示">⛶</button><button id="sound" class="icon-button" aria-label="关闭声音" title="声音开关（N）">声 <span>开</span></button><button id="menu-button" class="icon-button hidden" aria-label="暂停游戏">Ⅱ</button></div>
+      </header>
+      <section id="menu" class="menu-screen">
+        <div class="menu-content">
+          <div class="eyebrow"><i></i> 山 海 之 间 · 神 话 重 生</div>
+          <h1>羿<span class="title-rule"></span><span class="title-small">射<br>日</span><span class="seal">上古</span></h1>
+          <p class="hero-line">天有十日。你有一弓。</p>
+          <p class="hero-copy">踏上焦土，执起神弓。<br>循三路，访故人。除妖，逐日，走回人间。</p>
+          <button id="start" class="primary"><span>启程 · 天宫受命</span><span class="button-arrow">↗</span></button>
+          <button id="continue" class="secondary hidden">继续旅程 <span>→</span></button><p id="save-summary" class="save-summary"></p>
+          <div class="menu-controls"><span><kbd>W A S D</kbd> 移动</span><span><kbd>鼠标</kbd> 瞄准</span><span><kbd>按住左键</kbd> 蓄力</span></div>
+        </div>
+        <div class="world-label"><span class="line"></span><p>人间村落<small>十日并出 · 归路尚在</small></p><span class="vertical-coordinates">北纬三十度 / 太古纪</span></div>
+        <footer class="menu-footer"><span>第一人称神话射箭体验</span><div><span class="chapter-active">序 <b>天宫</b></span><i></i><span>壹 <b>访村</b></span><i></i><span>贰 <b>山海</b></span><i></i><span>叁 <b>留日</b></span></div><span>建议使用电脑 · 连续世界</span></footer>
+      </section>
+      <section id="hud" class="hidden">
+        <div class="mission"><div id="chapter" class="eyebrow">壹 / 试弦</div><h2 id="objective">唤醒你的神弓</h2><p id="objective-copy">蓄力后，射中石坛上的三枚金色靶心。</p><div id="quest-status"></div></div>
+        <div class="sun-status"><span id="sun-number">十</span><div>日 悬 天<small id="heat-label">大地炽热</small></div><div id="sun-dots" class="sun-dots"></div></div>
+        <div id="waypoint-guide"></div><div id="jinwu-status" class="hidden"></div><div id="npc-prompt" class="hidden"><kbd>E</kbd><span></span></div><div id="crosshair"><i></i><b></b><span></span></div><div id="drop-guide" class="hidden" aria-label="弹道下坠参考，请抬高准星并预判移动"></div><div id="hit-marker">×</div>
+        <div id="target-label"></div>
+        <div id="claim-nudge" class="hidden">按住左键 / F 键</div>
+        <div id="boss-status" class="hidden"><div class="boss-heading"><span id="boss-area">畴华之野</span><b id="boss-name">凿齿</b><small id="boss-health-number">6 / 6</small></div><div id="boss-health-track" role="progressbar" aria-label="凿齿生命" aria-valuemin="0" aria-valuemax="6" aria-valuenow="6"><i id="boss-health"></i></div><p id="boss-state"></p><small id="boss-window"></small><div id="head-status"></div></div>
+        <div id="boss-direction" class="hidden"></div>
+        <div id="narration" aria-live="polite"><span></span><p></p></div>
+        <div id="story-interaction" class="hidden"><span class="story-symbol">◇</span><p id="story-prompt">按住左键 / F 键，接下彤弓</p><div id="claim-progress" role="progressbar" aria-label="接弓进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><small id="story-prompt-detail">让神弓，回应你的手。</small></div>
+        <div id="heaven-guide" class="hidden"><kbd>WASD / R</kbd> 移动至祭坛中央 <span>·</span> <kbd>鼠标</kbd> 环顾 <span>·</span> <kbd>Esc</kbd> 暂停</div>
+        <div id="special-arrow"><button id="arrow-toggle" aria-label="切换箭矢：素矰">素矰 · Q 切换</button><small id="rope-cooldown">右键选绳 · Shift 凝神</small></div><div class="bottom-hud"><div class="vitality"><span>气 息</span><div class="health-track"><i id="health-fill"></i></div><small id="health-number">100</small></div><div class="bow-status"><span id="bow-label">彤弓 · 素矰</span><div class="charge-track"><i id="charge-fill"></i></div><small id="charge-label">按住左键蓄力 · 松开放箭</small></div><div class="shots"><span>神 矢</span><b>∞</b><small id="shot-count">已发 0 箭</small></div></div>
+        <div class="key-guide"><span><kbd>WASD</kbd> 移动</span><span><kbd>E</kbd> 交谈</span><span><kbd>M</kbd> 地图</span><span><kbd>R</kbd> 持续前行</span><span><kbd>空格</kbd> 闪避</span><span><kbd>Esc</kbd> 暂停</span><span><kbd>H</kbd> 帮助</span></div>
+        <div id="input-hint" class="input-hint hidden">拖动鼠标转向 · 按住 F 蓄力，松开放箭</div>
+        <div id="danger" class="hidden"><i></i><span>烈日焚地 · 离开红色区域</span></div>
+      </section>
+      <section id="pause" class="modal-layer hidden"><div class="modal"><div class="eyebrow">弦 歇</div><h2 id="pause-title">风停一刻</h2><p>烈日仍悬于天。你的箭，还未落尽。</p><button id="resume" class="primary">继续执弓 <span>→</span></button><button id="restart" class="secondary hidden">在村庄苏醒</button><button id="back" class="text-button">返回标题</button><div class="settings"><label><input id="assist" type="checkbox" checked /> 轻度瞄准辅助</label><label><input id="effects" type="checkbox" checked /> 光晕与热浪</label></div><p class="help-copy">WASD 移动 · 鼠标瞄准 · 左键蓄力 / 松手射箭<br>右键选系绳 · Q 切换 · Shift 凝神 · 空格闪避<br>拖拽模式：鼠标拖动转向，用 F 射箭<br>E 交谈 · M 地图 · R 持续前行 · N 静音<br>村庄可疗伤。野外满弓射日，金乌便会化形。<br>退出会保存已完成的除妖与射日进度。</p></div></section>
+      <section id="map-panel" class="modal-layer hidden" aria-label="山海地图"><div class="map-card">
+        <div class="map-heading"><div><span class="eyebrow">山 海 舆 图</span><h2>路在脚下。</h2></div><button id="close-map" class="icon-button" aria-label="关闭地图">×</button></div>
+        <p class="map-intro">村庄为归处。选择目的地标记方向，再沿道路步行前往。</p>
+        <svg id="world-map" viewBox="-190 -185 380 370" role="img" aria-label="村庄与三条道路地图">
+          <defs><radialGradient id="map-glow"><stop stop-color="#c49b50" stop-opacity=".13"/><stop offset="1" stop-color="#c49b50" stop-opacity="0"/></radialGradient></defs>
+          <circle r="180" fill="url(#map-glow)" stroke="#bda274" stroke-opacity=".13"/><circle r="100" fill="none" stroke="#bda274" stroke-opacity=".09" stroke-dasharray="2 5"/>
+          <path d="M-99 -82 L0 0 L105 -78 M0 0 L10 126" fill="none" stroke="#ae8953" stroke-width="5" stroke-opacity=".3"/><path d="M-99 -82 L0 0 L105 -78 M0 0 L10 126" fill="none" stroke="#d7bc80" stroke-width="1" stroke-dasharray="3 3"/>
+          <circle r="25" fill="#bd9959" fill-opacity=".12" stroke="#bda274" stroke-opacity=".55"/>
+          <g class="map-location" data-region="village" transform="translate(0 0)"><path d="M-6 2L-6 -6L0 -11L6 -6L6 2Z"/><text y="16">村庄 · 庇护之地</text></g>
+          <g class="map-location" data-region="zaochi" transform="translate(-99 -82)"><circle r="7"/><text y="25">畴华之野</text><text y="39" class="map-boss-label">凿齿</text></g>
+          <g class="map-location" data-region="jiuying" transform="translate(105 -78)"><circle r="7"/><text y="25">凶水</text><text y="39" class="map-boss-label">九婴</text></g>
+          <g class="map-location" data-region="dafeng" transform="translate(10 126)"><circle r="7"/><text y="25">青丘之泽</text><text y="39" class="map-boss-label">大风</text></g>
+          <circle id="map-waypoint" r="12" fill="none" stroke="#fff0bd" stroke-width="1.2" stroke-dasharray="2 2"/>
+          <g id="map-player"><circle r="6" fill="#102e2d"/><path d="M0 -5L3.8 4L0 2L-3.8 4Z" fill="#dcffe8"/></g><text x="163" y="-155" class="map-north">北 ↑</text>
+        </svg>
+        <div id="map-destinations"></div><p id="map-progress"></p><small class="map-footnote">◇ 目的地　▲ 你的位置　○ 已平定　·　M / Esc 返回</small>
+      </div></section>
+      <section id="dialog" class="modal-layer hidden" aria-label="村民对话"><div class="modal dialog-card"><div class="eyebrow">村 中 故 人</div><h2 id="dialog-name"></h2><p id="dialog-text"></p><p id="dialog-note"></p><button id="close-dialog" class="primary">记下了，继续前行 <span>→</span></button></div></section>
+      <section id="epilogue" class="hidden"><span>留 一 日 · 照 山 河</span><p></p></section>
+      <section id="victory" class="modal-layer hidden"><div class="modal victory-card"><div class="eyebrow">九 日 陨 · 一 日 留</div><div class="victory-symbol">旦</div><h2>留下的光。</h2><p id="ending-copy"></p><div class="results"><div><b id="result-shots">0</b><span>发箭</span></div><div><b id="result-accuracy">0%</b><span>命中率</span></div><div><b id="result-time">0:00</b><span>行旅</span></div></div><p>游戏结束</p><button id="end-back" class="primary">返回标题 <span>→</span></button></div></section>
+      <div id="toast" role="status"></div>
+      <div id="fatal" class="modal-layer hidden"><div class="modal"><h2>山海暂未苏醒</h2><p id="fatal-message"></p><button onclick="location.reload()" class="primary">重新加载</button></div></div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
