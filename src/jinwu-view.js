@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import {buildDafeng,updateDafeng} from './boss-view.js';
+import {WARNING_PALETTES} from './warnings.js';
 
 export function buildJinwuView(){
-  const view=buildDafeng();view.root.name='three-legged-jinwu';
+  const view=buildDafeng(WARNING_PALETTES.jinwu);view.root.name='three-legged-jinwu';
   const materials=new Set();view.actor.traverse(object=>{if(object.isMesh)materials.add(object.material);});
   for(const material of materials){
     if(material.isMeshStandardMaterial){const light=material.color.getHSL({}).l;material.color.set(light<.18?'#56321e':light<.4?'#b27328':'#e6be59');material.emissive.set('#b83b0c');material.emissiveIntensity=.12;material.metalness=.52;}

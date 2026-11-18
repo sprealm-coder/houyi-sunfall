@@ -8,8 +8,20 @@ export function warningOutline(w){
   if(!full)points.push([0,0]);return points;
 }
 
+// Three threats telegraph at once late in a run. They all mean "step out", so the
+// colour has to answer "which one is this" in one glance: a beast beside you is
+// red, a bird overhead is gold, a sun hammering the ground is white-hot.
+export const WARNING_PALETTES=Object.freeze({
+  boss:{fill:'#f04c34',line:'#ff8663',attackFill:'#ffe0a0',attackLine:'#ffe0a0'},
+  jinwu:{fill:'#d99a2b',line:'#ffd27a',attackFill:'#fff0bd',attackLine:'#fff0bd'},
+  solar:{fill:'#ffe1a0',line:'#fff2c6',attackFill:'#fffbe8',attackLine:'#fffdf2'},
+});
+export const warningSourceOf=warning=>warning.source||'boss';
+
 export class WarningLayer {
-  constructor(parent){this.root=new THREE.Group();parent.add(this.root);this.pool=new Map();}
+  constructor(parent,palette=WARNING_PALETTES.boss){
+    this.root=new THREE.Group();parent.add(this.root);this.pool=new Map();this.palette=palette;
+  }
   update(warnings,time){
     for(const entry of this.pool.values())entry.root.visible=false;
     for(const w of warnings){
@@ -18,13 +30,15 @@ export class WarningLayer {
       if(!entry){
         const root=new THREE.Group(),outline=warningOutline(w),shape=new THREE.Shape();
         outline.forEach(([x,z],i)=>i?shape.lineTo(x,-z):shape.moveTo(x,-z));
-        const fill=new THREE.Mesh(new THREE.ShapeGeometry(shape),new THREE.MeshBasicMaterial({color:'#f04c34',transparent:true,opacity:.24,depthWrite:false,side:THREE.DoubleSide}));
+        const fill=new THREE.Mesh(new THREE.ShapeGeometry(shape),new THREE.MeshBasicMaterial({color:this.palette.fill,transparent:true,opacity:.24,depthWrite:false,side:THREE.DoubleSide}));
         fill.rotation.x=-Math.PI/2;root.add(fill);
-        const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(outline.map(([x,z])=>new THREE.Vector3(x,.012,z))),new THREE.LineBasicMaterial({color:'#ffb57b',transparent:true,opacity:.9,depthWrite:false}));root.add(line);
+        const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(outline.map(([x,z])=>new THREE.Vector3(x,.012,z))),new THREE.LineBasicMaterial({color:this.palette.line,transparent:true,opacity:.9,depthWrite:false}));root.add(line);
         this.root.add(root);entry={root,fill,line,signature};this.pool.set(w.id,entry);
       }
       entry.root.visible=true;entry.root.position.set(w.origin.x,.36,w.origin.z);entry.root.rotation.y=w.rotation||0;
-      const attack=w.state==='attack';entry.fill.material.opacity=attack?.50:.18+.10*(.5+.5*Math.sin(time*10));entry.line.material.color.set(attack?'#ffe0a0':'#ff8663');
+      const attack=w.state==='attack';
+      entry.fill.material.opacity=attack?.50:.18+.10*(.5+.5*Math.sin(time*10));
+      entry.line.material.color.set(attack?this.palette.attackLine:this.palette.line);
     }
   }
 }

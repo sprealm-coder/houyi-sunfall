@@ -54,16 +54,22 @@ export class Campaign {
   get maxHealth(){return 100+this.fallen.length*5;}
   get drawMultiplier(){return 1+this.fallen.length*.045;}
   get waypoint(){return this.waypointId==='village'?village:REGIONS.find(r=>r.id===this.waypointId)||village;}
+  // First beast that is still standing; null once all three are down.
+  get nextRegion(){return REGIONS.find(r=>!this.quests[r.id].slain)||null;}
   setWaypoint(id){if(id==='village'||REGIONS.some(r=>r.id===id))this.waypointId=id;}
   slay(id){const q=this.quests[id];if(!q||q.slain)return false;q.slain=true;this.waypointId='village';return true;}
   recordSun(index){if(!Number.isInteger(index)||index<0||index>9||this.fallen.includes(index)||this.fallen.length>=9)return false;this.fallen.push(index);this.fallen.sort((a,b)=>a-b);this.health=Math.min(this.maxHealth,this.health+20);if(this.ready)this.waypointId='village';return true;}
+  // Slaying sends the traveller home to report, and the village is the only place
+  // that decides the next destination. Reporting therefore hands out the next
+  // beast, so the guide never keeps pointing at a village with nothing to say.
   talk(id){
     if(!NPCS.some(n=>n.id===id))return [];
     this.met[id]=true;
     if(id!=='elder')return [];
     const newlyReported=REGIONS.filter(r=>this.quests[r.id].slain&&!this.quests[r.id].reported).map(r=>r.id);
     for(const key of newlyReported)this.quests[key].reported=true;
-    if(!newlyReported.length&&this.slainCount===0)this.waypointId='zaochi';
+    if(newlyReported.length){const next=this.nextRegion;this.waypointId=next?next.id:'village';}
+    else if(this.slainCount===0)this.waypointId='zaochi';
     return newlyReported;
   }
   respawn(){this.stats.deaths++;this.health=this.maxHealth;this.position={x:0,y:2.3,z:7};this.yaw=0;this.pitch=.02;return this.position;}

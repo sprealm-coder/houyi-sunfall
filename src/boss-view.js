@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {WarningLayer} from './warnings.js';
+import {WarningLayer,WARNING_PALETTES} from './warnings.js';
 
 const material=(color,extra={})=>new THREE.MeshStandardMaterial({color,flatShading:true,roughness:.85,...extra});
 function box(parent,size,color,position){const m=new THREE.Mesh(new THREE.BoxGeometry(...size),color);m.position.set(...position);m.castShadow=true;parent.add(m);return m;}
@@ -107,7 +107,9 @@ export function updateJiuying(view,boss,time,player={x:0,z:10}){
   view.warningLayer.update(boss.warnings,time);
 }
 
-export function buildDafeng(){
+// The sky bird is built from this body, so the palette is a parameter: a dive
+// from the air must not read as the same red as a beast charging on the ground.
+export function buildDafeng(palette=WARNING_PALETTES.boss){
   const root=new THREE.Group();root.name='qingqiu-encounter';root.visible=false;
   const actor=new THREE.Group();root.add(actor);
   const feather=material('#55513d',{metalness:.35}),gold=material('#baa568',{metalness:.6}),dark=material('#302f29');
@@ -129,7 +131,7 @@ export function buildDafeng(){
   const tether=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),new THREE.LineBasicMaterial({color:'#e5d2a0'}));tether.frustumCulled=false;root.add(tether);
   const anchor=new THREE.Mesh(new THREE.TorusGeometry(.55,.08,6,24),new THREE.MeshBasicMaterial({color:'#ffe8a6'}));anchor.rotation.x=Math.PI/2;root.add(anchor);
   const targets=[makeTarget('weak',core,1.3),makeTarget('body',actor,1.6),...wings.map(w=>{const p=new THREE.Group();p.position.x=w.position.x>0?2.8:-2.8;w.add(p);return makeTarget('wing',p,2);})];
-  return {root,actor,wings,weak,ring,guard,tether,anchor,targets,warningLayer:new WarningLayer(root)};
+  return {root,actor,wings,weak,ring,guard,tether,anchor,targets,warningLayer:new WarningLayer(root,palette)};
 }
 
 export function updateDafeng(view,boss,time){

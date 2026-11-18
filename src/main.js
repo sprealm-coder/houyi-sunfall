@@ -7,7 +7,7 @@ import {TransitionManager} from './transition.js';
 import {createBoss} from './bosses.js';
 import {GlobalSunManager} from './global-suns.js';
 import {Ending} from './ending.js';
-import {WarningLayer} from './warnings.js';
+import {WarningLayer,WARNING_PALETTES} from './warnings.js';
 import {Campaign,REGIONS,NPCS,SAVE_KEY,regionAt,regionOrigin,toLocal,toWorld,isVillage,nearbyNpc,distance,canFire,readSave,writeSave} from './campaign.js';
 import {clamp,ARROW_TYPES,FIXED_STEP,chargeAt,arrowSpeed,segmentSphere,integrateArrow} from './rules.js';
 
@@ -21,7 +21,7 @@ if(world)boot();
 
 function boot(){
   const canvas=$('world'),camera=world.camera;
-  const prologue=new Prologue(),fade=new TransitionManager($('fade-overlay')),ending=new Ending(),solarView=new WarningLayer(world.earthRoot);
+  const prologue=new Prologue(),fade=new TransitionManager($('fade-overlay')),ending=new Ending(),solarView=new WarningLayer(world.earthRoot,WARNING_PALETTES.solar);
   let campaign=new Campaign(),suns=new GlobalSunManager(),screen='menu',currentState=GameState.EXPLORE;
   let bosses=new Map(),encounter=null,savedJourney=null,saveClock=0,saveUnavailable=false,finalNotified=false;
   let draw=false,drawTime=0,chargeReady=false,focused=false,cooldown=0,recoil=0,arrowType='normal',ropeCooldown=0;
@@ -128,10 +128,12 @@ function boot(){
     const npc=nearbyNpc(camera.position);if(!npc)return;
     const reports=campaign.talk(npc.id);screen='dialog';clearInput();clearSubtitle();releaseCapture();sound.quiet(true);show('dialog');show('input-hint',false);
     $('dialog-name').textContent=npc.name;
+    const nextRegion=campaign.nextRegion;
     const unfinished=REGIONS.filter(r=>!campaign.quests[r.id].slain);
     const elderFollowup=unfinished.length?`这份恩情，村人都记得。${unfinished.map(r=>`${r.name}仍有${r.boss}`).join('，')}，愿少侠平安归来。`:'三凶已平，人间却仍在烈日之下。去野外寻金乌吧，归路一直在这里。';
+    const elderNote=campaign.ready?'最后的金乌正在广场上空。M 可标记归路。':nextRegion?`下一处：${nextRegion.name} · 斩${nextRegion.boss}。M 可标记道路，R 可持续前行。`:'三凶已平，仍余烈日。到野外满弓射日，唤下金乌。';
     $('dialog-text').textContent=reports.length?`${reports.map(id=>REGIONS.find(r=>r.id===id).boss).join('、')}已伏诛。村人记下这份恩情，辛苦少侠了。`:npc.id==='elder'?(campaign.ready?'最后的金乌正在广场上空。去看看它吧。':campaign.reportedCount?elderFollowup:SCRIPT.elder.text):SCRIPT[npc.line].text;
-    $('dialog-note').textContent=npc.id==='elder'?(campaign.reportedCount?`已复命 ${campaign.reportedCount} / 3 · M 查看归路与其余据点。`:'沿西北的土路前往畴华之野。M 可标记道路，R 可持续前行。'):'普通箭满弓射中烈日，会唤下三足金乌。击落它，可增强气息与开弓速度。大风低空时用系绳箭，倒地后换普通箭追击。';
+    $('dialog-note').textContent=npc.id==='elder'?elderNote:'普通箭满弓射中烈日，会唤下三足金乌。击落它，可增强气息与开弓速度。大风低空时用系绳箭，倒地后换普通箭追击。';
     if($('dialog-text').textContent===SCRIPT[npc.line].text){sound.quiet(false);sound.playNarration(npc.line);}
     updateMission();save();
   }
@@ -320,7 +322,10 @@ function boot(){
     for(const event of suns.tick(dt,camera.position,{safe:isVillage(camera.position),invulnerable:peaceful||dashTime>0}))combatEvent(event);
     world.syncSuns(suns,time);world.syncJinwu(suns,dt,time);solarView.update(suns.solarWarnings,time);
     const warnings=[...(encounter?.boss.warnings||[]),...suns.warnings];show('danger',warnings.length>0);
-    if(warnings.length)$('danger').querySelector('span').textContent=`${warnings.length>1?`${warnings.length} 处预警 · `:''}${warnings[0].label}`;
+    if(warnings.length){
+      const labels=[...new Set(warnings.map(w=>w.label))];
+      $('danger').querySelector('span').textContent=labels.length>1?`${labels.length} 处预警 · ${labels.slice(0,2).join(' · ')}`:labels[0];
+    }
   }
   function updateCombatHud(){
     const livingBoss=encounter&&encounter.boss.phase!=='defeated'?encounter.boss:null;

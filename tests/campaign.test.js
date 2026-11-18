@@ -18,6 +18,14 @@ test('completed kills report exactly once; death and save/reload preserve progre
   c.checkpoint({x:105,z:-60},.7,.3);let saved;const storage={setItem(k,v){assert.equal(k,SAVE_KEY);saved=v;},getItem(){return saved;}};
   assert.ok(writeSave(storage,c));const restored=readSave(storage);assert.deepEqual(restored.fallen,[4]);assert.equal(restored.slainCount,1);assert.equal(restored.position.x,105);assert.equal(restored.health,105);
 });
+test('reporting a kill hands the guide the next standing beast',()=>{
+  const c=new Campaign();c.prologueDone=true;
+  c.talk('elder');assert.equal(c.waypointId,'zaochi');assert.equal(c.nextRegion.id,'zaochi');
+  c.slay('zaochi');assert.equal(c.waypointId,'village');
+  assert.deepEqual(c.talk('elder'),['zaochi']);assert.equal(c.waypointId,'jiuying');assert.equal(c.nextRegion.id,'jiuying');
+  c.slay('jiuying');c.talk('elder');assert.equal(c.waypointId,'dafeng');
+  c.slay('dafeng');c.talk('elder');assert.equal(c.waypointId,'village');assert.equal(c.nextRegion,null);
+});
 test('only three beasts plus nine unique suns unlock the plaza finale',()=>{
   const c=new Campaign();REGIONS.forEach(r=>c.slay(r.id));for(let i=0;i<8;i++)c.recordSun(i);assert.equal(c.ready,false);
   c.recordSun(7);assert.equal(c.fallen.length,8);c.recordSun(9);assert.equal(c.ready,true);assert.equal(c.recordSun(8),false);assert.equal(c.maxHealth,145);assert.equal(c.drawMultiplier,1.405);
