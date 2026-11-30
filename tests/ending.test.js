@@ -80,7 +80,8 @@ test('renewal and fade happen in order and coarse clocks preserve all one-shot e
 test('all dialogue entries have real local PCM WAV assets and timing uses their playback rate',()=>{
   const sound=new Soundscape();
   for(const [key,line] of Object.entries(SCRIPT)){
-    const wav=readFileSync(new URL(`../public${line.audio}`,import.meta.url));
+    // Audio paths are release-relative ("audio/x.wav"), so resolve them against public/.
+    const wav=readFileSync(new URL(`../public/${line.audio.replace(/^\/+/, '')}`,import.meta.url));
     assert.equal(wav.toString('ascii',0,4),'RIFF',key);assert.equal(wav.toString('ascii',8,12),'WAVE',key);
     let cursor=12,bytesPerSecond=0,sampleBytes=0;
     while(cursor+8<=wav.length){const tag=wav.toString('ascii',cursor,cursor+4),size=wav.readUInt32LE(cursor+4);if(tag==='fmt ')bytesPerSecond=wav.readUInt32LE(cursor+16);if(tag==='data')sampleBytes=size;cursor+=8+size+(size%2);}
