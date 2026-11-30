@@ -9,15 +9,15 @@ export const GameState = Object.freeze({
 });
 
 export const SCRIPT = Object.freeze({
-  narrator: {speaker:'旁白',text:'十只金乌齐出。焦禾稼，杀草木，民无所食。',audio:'/audio/heaven-narrator.wav',seconds:7.4},
-  emperor: {speaker:'帝俊 · 画外音',text:'羿。携此彤弓素矰，下界，以扶下国。',audio:'/audio/emperor.wav',seconds:7.5},
-  landing: {speaker:'后羿 · 心声',text:'人间已成炼狱。先让这把弓，记住我的手。',audio:'/audio/landing.wav',seconds:7.6},
-  hubLanding: {speaker:'后羿 · 心声',text:'人间已成炼狱。村中尚有炊烟，先去问问这里的人。',audio:'/audio/hub-landing.wav',seconds:8.5},
-  elder: {speaker:'村长',text:'畴华之野有凿齿作乱，少侠速去。',audio:'/audio/elder.wav',seconds:6.5},
-  hunter: {speaker:'猎人',text:'凶水有九婴，青丘有大风，你要小心天上的烈日。',audio:'/audio/hunter.wav',seconds:8.5},
-  finaleHouyi: {speaker:'后羿 · 心声',text:'拉满弓弦的一瞬，我却听到了它微弱的哀鸣。',audio:'/audio/finale-houyi.wav',seconds:7.8},
-  finaleJinwu: {speaker:'金乌 · 神语',text:'杀了我，天地将陷入永夜。万物不活。',audio:'/audio/finale-jinwu.wav',seconds:7.8},
-  epilogue: {speaker:'后羿',text:'我是羿。我曾射落过九个太阳，诛杀过六头凶兽。但我这辈子做过最正确的决定，是留下了最后一个。',audio:'/audio/epilogue.wav',seconds:19},
+  narrator: {speaker:'旁白',text:'十只金乌齐出。焦禾稼，杀草木，民无所食。',audio:'audio/heaven-narrator.wav',seconds:7.4},
+  emperor: {speaker:'帝俊 · 画外音',text:'羿。携此彤弓素矰，下界，以扶下国。',audio:'audio/emperor.wav',seconds:7.5},
+  landing: {speaker:'后羿 · 心声',text:'人间已成炼狱。先让这把弓，记住我的手。',audio:'audio/landing.wav',seconds:7.6},
+  hubLanding: {speaker:'后羿 · 心声',text:'人间已成炼狱。村中尚有炊烟，先去问问这里的人。',audio:'audio/hub-landing.wav',seconds:8.5},
+  elder: {speaker:'村长',text:'畴华之野有凿齿作乱，少侠速去。',audio:'audio/elder.wav',seconds:6.5},
+  hunter: {speaker:'猎人',text:'凶水有九婴，青丘有大风，你要小心天上的烈日。',audio:'audio/hunter.wav',seconds:8.5},
+  finaleHouyi: {speaker:'后羿 · 心声',text:'拉满弓弦的一瞬，我却听到了它微弱的哀鸣。',audio:'audio/finale-houyi.wav',seconds:7.8},
+  finaleJinwu: {speaker:'金乌 · 神语',text:'杀了我，天地将陷入永夜。万物不活。',audio:'audio/finale-jinwu.wav',seconds:7.8},
+  epilogue: {speaker:'后羿',text:'我是羿。我曾射落过九个太阳，诛杀过六头凶兽。但我这辈子做过最正确的决定，是留下了最后一个。',audio:'audio/epilogue.wav',seconds:19},
 });
 
 export const CLAIM_SECONDS = .9;
